@@ -7,7 +7,7 @@ A New Year's Eve jukebox for one TV and everyone's phone. Guests scan a code, ad
 - **Songs:** search Spotify and tap to add. One vote per person per song, and the most votes plays next.
 - **Midnight:** everyone gets one movable vote for the song that starts at 12:00:00.
 - **The last minute:** the votes on screen fly into a ring that lights up once a second, then bursts at zero.
-- **Fireworks:** pick your color. After midnight, tap your phone and one goes off on the TV.
+- **Fireworks:** pick your color, any color. After midnight, tap your phone and one goes off on the TV.
 - **Transitions:** each ending fades out and the next song comes straight in.
 
 ## Run it

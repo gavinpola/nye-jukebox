@@ -21,6 +21,8 @@ const listNow = () => (!s ? [] : tab === 'next' ? s.queue : s.winner ? [s.winner
 
 function draw() {
   document.documentElement.style.setProperty('--me', s.color);
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(s.color.slice(k, k + 2), 16));
+  document.documentElement.style.setProperty('--on', r * 0.3 + g * 0.59 + b * 0.11 < 105 ? '#fff' : '#0A0A0C'); // readable on any color
   if (s.done && tab === 'midnight') setTab('next');
   $('tabs').hidden = s.done;
   $('now').hidden = !s.now;
@@ -162,13 +164,24 @@ $('mine').onclick = () => {
     const b = el('button'); b.append(el('i')); b.style.setProperty('--c', c); b.setAttribute('aria-pressed', c === s.color); b.setAttribute('aria-label', NAMES[i]);
     b.onclick = () => paint(i, b);
     return b;
-  }));
+  }), anyColor());
   $('top').classList.add('hue');
 };
+/** The last dot opens the phone's own color picker. */
+function anyColor() {
+  const b = el('label', 'any'), pick = el('input'), dot = el('i');
+  pick.type = 'color'; pick.value = s.color.toLowerCase(); pick.setAttribute('aria-label', 'Any color');
+  b.append(dot, pick); if (!s.palette.includes(s.color)) b.classList.add('on');
+  let last = '', soon;
+  const send = () => { clearTimeout(soon); if (pick.value !== last) paint((last = pick.value), b); };
+  pick.oninput = () => { clearTimeout(soon); soon = setTimeout(send, 700); }; // still dragging
+  pick.onchange = send;
+  return b;
+}
 addEventListener('pointerdown', (e) => { if (!$('top').contains(e.target)) $('top').classList.remove('hue'); });
 async function paint(i, b) {
   const at = b.getBoundingClientRect(), was = s.color;
-  s.color = s.palette[i]; draw(); navigator.vibrate?.(12);
+  s.color = s.palette[i] || i; draw(); navigator.vibrate?.(12);
   pop.tap((at.x + at.width / 2) / innerWidth, (at.y + at.height / 2) / innerHeight, s.color);
   $('top').classList.remove('hue');
   try { const r = await change('color', { color: i }); if (!sending) take(r.state, true); } catch { s.color = was; draw(); toast('That did not go through. Try again'); }

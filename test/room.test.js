@@ -59,6 +59,13 @@ test('a guest picks a color and their votes follow', () => {
   assert.ok(R.recolor(r, 'a', 4).ok); assert.equal(R.colorOf(r, 'a'), R.COLORS[4]);
   for (const bad of [7, -1, 1.5, '2', null]) assert.equal(R.recolor(r, 'a', bad).ok, false);
 });
+test('any color works, and always glows', () => {
+  const r = R.newRoom(); R.join(r, 'a');
+  R.recolor(r, 'a', '#ff5a3c'); assert.equal(R.colorOf(r, 'a'), '#FF5A3C');
+  R.recolor(r, 'a', '#200010'); assert.equal(R.colorOf(r, 'a'), '#D9006C');
+  R.recolor(r, 'a', '#000000'); assert.equal(R.colorOf(r, 'a'), '#FFFFFF');
+  for (const bad of ['red', '#12345', '#1234567', '#ff5a3c;x', {}]) assert.equal(R.recolor(r, 'a', bad).ok, false);
+});
 describe('the DJ', { concurrency: true }, () => {
 const rig = (midnightIn, songs) => {
   const room = R.newRoom(), player = new FakePlayer(), all = Object.fromEntries(songs.map((s) => [s.id, s]));
