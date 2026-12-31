@@ -42,6 +42,14 @@ describe('the last minute', { concurrency: true }, () => {
     assert.deepEqual(player.log.map((l) => l[1]), ['house', 'win']);
     assert.equal(room.queue.length, 1);
   });
+  test('with Spotify blending, the song still lands on midnight and nothing starts twice', async () => {
+    const { room, player, dj } = rig(14000);
+    player.canLine = true; player.crossfade = 12000;
+    dj.run(); await wait(20500); dj.stop();
+    assert.deepEqual(player.log.map((l) => l[1]), ['house', 'win']);
+    assert.ok(Math.abs(player.log[1][0] - dj.midnight) < 600, `midnight song ${at(dj, player.log[1])}s`);
+    assert.equal(player.s.vol, 80); assert.equal(player.lined.length, 0); assert.equal(room.queue.length, 1);
+  });
   test('a song with plenty left is not touched until midnight', async () => {
     const { player, dj } = rig(90000);
     dj.run(); await wait(20500); dj.stop();

@@ -64,7 +64,7 @@ async function loadHouse() {
 }
 const houseSong = (name) => backup.find((t) => t.title.toLowerCase().startsWith(name.toLowerCase()));
 
-const player = DEMO ? new FakePlayer(Number(env.SPEED || 1)) : new MacPlayer();
+const player = DEMO ? new FakePlayer(Number(env.SPEED || 1)) : new MacPlayer(search);
 if (DEMO) player.lookup = (id) => known.get(id);
 const dj = new DJ({ room, player, midnight: MIDNIGHT, backup, changed, fallback: () => houseSong(MIDNIGHT_FALLBACK) || backup[0] });
 const tunnel = new Tunnel(GUEST_PORT, changed, path(DATA, 'tunnel.pid'));
@@ -77,7 +77,7 @@ function view(me) {
   const now = room.now && { ...tidy(room.now.track), ...dj.position(), kind: room.now.kind, dots: dots(room.now.votes || []).slice(0, 12) };
   return {
     version, clock: Date.now(), midnight: MIDNIGHT, year: YEAR, lock: LOCK_MS, started: room.started, done: room.midnightDone, now,
-    queue: R.sortedQueue(room).slice(0, me ? 60 : 8).map((q) => row(q, me)),
+    queue: R.sortedQueue(room).sort((a, b) => (b.track.id === dj.lined?.track.id) - (a.track.id === dj.lined?.track.id)).slice(0, me ? 60 : 8).map((q) => row(q, me)),
     race: R.sortedMidnight(room).slice(0, me ? 40 : 5).map((m) => row(m, me)),
     winner: room.winner && { ...tidy(room.winner.track), dots: dots(room.winner.votes) },
     ...(me ? { color: R.colorOf(room, me), palette: R.COLORS } : {

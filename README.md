@@ -8,7 +8,7 @@ A New Year's Eve jukebox for one TV and everyone's phone. Guests scan a code, ad
 - **Midnight:** everyone gets one movable vote for the song that starts at 12:00:00.
 - **The last minute:** the votes on screen fly into a ring that lights up once a second, then bursts at zero.
 - **Fireworks:** pick your color, any color. After midnight, tap your phone and one goes off on the TV.
-- **Transitions:** each ending fades out and the next song comes straight in.
+- **Transitions:** the next song is lined up in Spotify about 20 seconds early, so Spotify's Crossfade blends the two.
 
 ## Run it
 
@@ -17,9 +17,9 @@ You need a Mac with the Spotify app, Spotify Premium, Node 20.12 or newer, and `
 1. Create an app in the [Spotify dashboard](https://developer.spotify.com/dashboard) with the redirect URI `http://127.0.0.1:2027/callback`.
 2. `cp .env.example .env` and paste in the Client ID. No secret is needed.
 3. `npm install`
-4. Double click **Start the party.command**, click Connect Spotify once, and put the page full screen on the TV.
+4. Double click **Start the party.command**, click Connect Spotify once and then Agree, and put the page full screen on the TV.
 
-In Spotify's playback settings, turn off Crossfade and Autoplay. Keep the Mac plugged in with the lid open.
+In Spotify's playback settings, set Crossfade to 8 seconds and turn off Autoplay. Keep the Mac plugged in with the lid open.
 
 **Host controls:** move the mouse on the TV page for Pause, Skip and Full screen, and hover a song for the x that removes it. Keys: space, right arrow, F.
 
@@ -32,7 +32,7 @@ In Spotify's playback settings, turn off Crossfade and Autoplay. Keep the Mac pl
 | `server.js` | TV and host page on port 2027 (this Mac only), guest page on 2028 |
 | `lib/room.js` | Queue, votes, midnight race |
 | `lib/dj.js` | Song changes, fades, midnight |
-| `lib/spotify.js` | Search uses the web API. Playback talks to the Spotify app with AppleScript |
+| `lib/spotify.js` | The web API searches, starts and lines up songs. AppleScript does volume, pause and skip |
 | `lib/tunnel.js` | A free Cloudflare quick tunnel, so guests can use cell service |
 | `lib/house.js` | Songs that play when nobody has picked |
 
