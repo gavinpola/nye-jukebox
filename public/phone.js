@@ -172,10 +172,10 @@ function anyColor() {
   const b = el('label', 'any'), pick = el('input'), dot = el('i');
   pick.type = 'color'; pick.value = s.color.toLowerCase(); pick.setAttribute('aria-label', 'Any color');
   b.append(dot, pick); if (!s.palette.includes(s.color)) b.classList.add('on');
-  let last = '', soon;
-  const send = () => { clearTimeout(soon); if (pick.value !== last) paint((last = pick.value), b); };
-  pick.oninput = () => { clearTimeout(soon); soon = setTimeout(send, 700); }; // still dragging
-  pick.onchange = send;
+  let soon;
+  const save = async () => { try { const r = await change('color', { color: pick.value }); if (!sending) take(r.state, true); } catch {} };
+  pick.oninput = () => { clearTimeout(soon); soon = setTimeout(save, 700); }; // still choosing: save quietly, and leave the picker alone
+  pick.onchange = () => { clearTimeout(soon); paint(pick.value, b); };
   return b;
 }
 addEventListener('pointerdown', (e) => { if (!$('top').contains(e.target)) $('top').classList.remove('hue'); });
